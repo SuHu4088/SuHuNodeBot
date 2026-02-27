@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot 管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            /* 苹果风格浅色模式变量 */
+            --bg-color: #f5f5f7;
+            --text-color: #1d1d1f;
+            --secondary-text: #86868b;
+            --container-bg: #ffffff;
+            --sidebar-bg: #f5f5f7;
+            --card-bg: #ffffff;
+            --heading-color: #1d1d1f;
+            --accent-color: #0071e3;
+            --hover-bg: #f2f2f7;
+            --border-color: #e0e0e5;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        /* 苹果风格深色模式 */
+        body.dark-mode {
+            --bg-color: #1d1d1f;
+            --text-color: #f5f5f7;
+            --secondary-text: #86868b;
+            --container-bg: #2d2d30;
+            --sidebar-bg: #2d2d30;
+            --card-bg: #2d2d30;
+            --heading-color: #f5f5f7;
+            --accent-color: #0a84ff;
+            --hover-bg: #3a3a3c;
+            --border-color: #3a3a3c;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+        
+        /* 主容器 */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--heading-color);
+            margin-bottom: 32px;
+        }
+        
+        .nav-menu {
+            flex: 1;
+        }
+        
+        .nav-item {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+        
+        .nav-item:hover {
+            background-color: var(--hover-bg);
+            color: var(--accent-color);
+        }
+        
+        .nav-item.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 32px 48px;
+            overflow-y: auto;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        /* 顶部工具栏 */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--heading-color);
+        }
+        
+        .toolbar-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--heading-color);
+        }
+        
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        /* 网格布局 */
+        .grid {
+            display: grid;
+            gap: 24px;
+        }
+        
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+        
+        /* 统计卡片 */
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--secondary-text);
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--heading-color);
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        th {
+            background-color: var(--hover-bg);
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+        
+        tr:hover {
+            background-color: var(--hover-bg);
+        }
+        
+        /* 图表容器 */
+        .chart-container {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            height: 400px;
+            position: relative;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .grid-cols-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .grid-cols-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            
+            .main-content {
+                padding: 24px 16px;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3,
+            .grid-cols-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 超大屏幕优化 */
+        @media (min-width: 1800px) {
+            .main-content {
+                max-width: 1800px;
+            }
+            
+            .grid-cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* 动画效果 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        /* 主题切换按钮 */
+        .theme-toggle {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .theme-toggle:hover {
+            background-color: var(--hover-bg);
+        }
+    </style>
+    <!-- Chart.js 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 主题切换
+        function toggleTheme() {
+            const body = document.body;
+            const isDarkMode = body.classList.toggle('dark-mode');
+            
+            // 保存主题偏好
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            
+            // 更新按钮文本
+            const toggleBtn = document.querySelector('.theme-toggle');
+            if (toggleBtn) {
+                toggleBtn.textContent = isDarkMode ? '浅色模式' : '深色模式';
+            }
+        }
+        
+        // 页面加载时初始化
+        window.onload = function() {
+            // 加载主题偏好
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.body.classList.add('dark-mode');
+                const toggleBtn = document.querySelector('.theme-toggle');
+                if (toggleBtn) {
+                    toggleBtn.textContent = '浅色模式';
+                }
+            }
+            
+            // 初始化图表
+            initCharts();
+            
+            // 初始化导航
+            initNavigation();
+            
+            // 初始化按钮
+            initButtons();
+        };
+        
+        // 初始化按钮
+        function initButtons() {
+            const buttons = document.querySelectorAll('button');
+            
+            buttons.forEach(button => {
+                // 跳过已经有onclick事件的按钮
+                if (!button.hasAttribute('onclick')) {
+                    button.addEventListener('click', function() {
+                        const buttonText = this.textContent.trim();
+                        const buttonClass = this.className;
+                        
+                        console.log('按钮点击:', buttonText, '类名:', buttonClass);
+                        
+                        // 根据按钮文本执行不同的操作
+                        switch (buttonText) {
+                            case '导出报告':
+                                handleExportReport();
+                                break;
+                            case '刷新数据':
+                                handleRefreshData();
+                                break;
+                            case '导出':
+                                handleExport();
+                                break;
+                            case '批量操作':
+                                handleBatchOperation();
+                                break;
+                            case '刷新':
+                                handleRefresh();
+                                break;
+                            case '解除禁言':
+                                handleUnmute();
+                                break;
+                            case '批量删除':
+                                handleBatchDelete();
+                                break;
+                            case '删除':
+                                handleDelete();
+                                break;
+                            default:
+                                console.log('未知按钮:', buttonText);
+                        }
+                    });
+                }
+            });
+        }
+        
+        // 处理导出报告
+        function handleExportReport() {
+            showToast('导出报告功能开发中...');
+        }
+        
+        // 处理刷新数据
+        function handleRefreshData() {
+            showToast('数据刷新中...');
+            setTimeout(() => {
+                showToast('数据刷新完成');
+            }, 1000);
+        }
+        
+        // 处理导出
+        function handleExport() {
+            showToast('导出功能开发中...');
+        }
+        
+        // 处理批量操作
+        function handleBatchOperation() {
+            showToast('批量操作功能开发中...');
+        }
+        
+        // 处理刷新
+        function handleRefresh() {
+            showToast('刷新中...');
+            setTimeout(() => {
+                showToast('刷新完成');
+            }, 800);
+        }
+        
+        // 处理解除禁言
+        function handleUnmute() {
+            showToast('解除禁言操作执行中...');
+            setTimeout(() => {
+                showToast('禁言已解除');
+            }, 800);
+        }
+        
+        // 处理批量删除
+        function handleBatchDelete() {
+            if (confirm('确定要批量删除选中的记录吗？')) {
+                showToast('批量删除执行中...');
+                setTimeout(() => {
+                    showToast('批量删除完成');
+                }, 1000);
+            }
+        }
+        
+        // 处理删除
+        function handleDelete() {
+            if (confirm('确定要删除这条记录吗？')) {
+                showToast('删除执行中...');
+                setTimeout(() => {
+                    showToast('删除完成');
+                }, 800);
+            }
+        }
+        
+        // 显示提示信息
+        function showToast(message) {
+            // 创建提示元素
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: var(--accent-color);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                box-shadow: var(--shadow);
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            toast.textContent = message;
+            
+            // 添加动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // 添加到页面
+            document.body.appendChild(toast);
+            
+            // 3秒后移除
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => {
+                    toast.remove();
+                    style.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        // 初始化导航
+        function initNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentSections = {
+                '统计概览': 'overview-content',
+                '数据可视化': 'visualization-content',
+                '风控管理': 'risk-content',
+                '记录管理': 'records-content',
+                '系统设置': 'settings-content'
+            };
+            
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除所有导航项的激活状态
+                    navItems.forEach(navItem => {
+                        navItem.classList.remove('active');
+                    });
+                    
+                    // 添加当前导航项的激活状态
+                    this.classList.add('active');
+                    
+                    // 获取当前导航项的文本
+                    const navText = this.textContent.trim();
+                    
+                    // 更新页面标题
+                    const pageTitle = document.querySelector('.page-title');
+                    if (pageTitle) {
+                        pageTitle.textContent = navText;
+                    }
+                    
+                    // 这里可以添加内容切换逻辑
+                    console.log('导航到:', navText);
+                    
+                    // 模拟内容加载
+                    loadContent(navText);
+                });
+            });
+        }
+        
+        // 加载内容
+        function loadContent(section) {
+            // 这里可以根据不同的section加载不同的内容
+            // 目前只是显示一个加载提示
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                // 显示加载状态
+                const loadingDiv = document.createElement('div');
+                loadingDiv.className = 'loading';
+                loadingDiv.style.cssText = `
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    font-size: 16px;
+                    color: var(--secondary-text);
+                `;
+                loadingDiv.textContent = `加载 ${section} 中...`;
+                
+                mainContent.appendChild(loadingDiv);
+                
+                // 模拟加载延迟
+                setTimeout(() => {
+                    loadingDiv.remove();
+                }, 500);
+            }
+        }
+        
+        // 初始化图表
+        function initCharts() {
+            // 获取主题颜色
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            const textColor = isDarkMode ? '#f5f5f7' : '#1d1d1f';
+            const gridColor = isDarkMode ? '#3a3a3c' : '#e0e0e5';
+            const accentColor = isDarkMode ? '#0a84ff' : '#0071e3';
+            
+            // 违规用户分布图表
+            const violationCtx = document.getElementById('violationChart');
+            if (violationCtx) {
+                new Chart(violationCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['违规用户', '正常用户'],
+                        datasets: [{
+                            data: [1, 65],
+                            backgroundColor: [accentColor, '#34c759'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: textColor
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: '用户违规分布',
+                                color: textColor,
+                                font: {
+                                    size: 16
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 7天趋势图表
+            const trendCtx = document.getElementById('trendChart');
+            if (trendCtx) {
+                new Chart(trendCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['2月13日', '2月14日', '2月15日', '2月16日', '2月17日', '2月18日', '2月19日'],
+                        datasets: [{
+                            label: '请求次数',
+                            data: [5, 8, 12, 10, 7, 14, 16],
+                            borderColor: accentColor,
+                            backgroundColor: `${accentColor}20`,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                grid: {
+                                    color: gridColor
+                                },
+                                ticks: {
+                                    color: textColor
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    color: gridColor
+                                },
+                                ticks: {
+                                    color: textColor
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: textColor
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: '7天请求趋势',
+                                color: textColor,
+                                font: {
+                                    size: 16
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        };
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 侧边栏导航 -->
+        <aside class="sidebar">
+            <div class="logo">Bot 管理后台</div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">统计概览</a>
+                <a href="#" class="nav-item">数据可视化</a>
+                <a href="#" class="nav-item">风控管理</a>
+                <a href="#" class="nav-item">记录管理</a>
+                <a href="#" class="nav-item">系统设置</a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button class="theme-toggle" onclick="toggleTheme()">深色模式</button>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部工具栏 -->
+            <div class="toolbar">
+                <h1 class="page-title">统计概览</h1>
+                <div class="toolbar-actions">
+                    <button class="btn btn-secondary">导出报告</button>
+                    <button class="btn btn-primary">刷新数据</button>
+                </div>
+            </div>
+            
+            <!-- 统计卡片网格 -->
+            <div class="grid grid-cols-4">
+                <div class="stat-card fade-in">
+                    <div class="stat-label">总记录数</div>
+                    <div class="stat-value">66</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-label">违规用户</div>
+                    <div class="stat-value">1</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-label">黑名单用户</div>
+                    <div class="stat-value">0</div>
+                </div>
+                <div class="stat-card fade-in">
+                    <div class="stat-label">今日请求</div>
+                    <div class="stat-value">16</div>
+                </div>
+            </div>
+            
+            <!-- 图表区域 -->
+            <div class="grid grid-cols-2">
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <h3 class="card-title">违规用户分布</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary">导出</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="violationChart"></canvas>
+                    </div>
+                </div>
+                <div class="card fade-in">
+                    <div class="card-header">
+                        <h3 class="card-title">7天趋势</h3>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary">导出</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 风控管理表格 -->
+            <div class="card fade-in">
+                <div class="card-header">
+                    <h3 class="card-title">风控管理</h3>
+                    <div class="card-actions">
+                        <button class="btn btn-secondary">批量操作</button>
+                        <button class="btn btn-primary">刷新</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>用户 ID</th>
+                                <th>聊天 ID</th>
+                                <th>请求次数</th>
+                                <th>违规次数</th>
+                                <th>黑名单状态</th>
+                                <th>禁言状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>5775416356</td>
+                                <td>5775416356</td>
+                                <td>1</td>
+                                <td>1</td>
+                                <td>否</td>
+                                <td>否</td>
+                                <td>
+                                    <button class="btn btn-secondary">解除禁言</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>channel_admin</td>
+                                <td>-1001682681736</td>
+                                <td>2</td>
+                                <td>0</td>
+                                <td>否</td>
+                                <td>否</td>
+                                <td>
+                                    <button class="btn btn-secondary">解除禁言</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 记录管理表格 -->
+            <div class="card fade-in">
+                <div class="card-header">
+                    <h3 class="card-title">已记录文件</h3>
+                    <div class="card-actions">
+                        <button class="btn btn-secondary">批量删除</button>
+                        <button class="btn btn-primary">刷新</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>聊天 ID</th>
+                                <th>文件唯一标识</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>-1001682681736</td>
+                                <td>AgAD-kQAAghDYEo</td>
+                                <td>
+                                    <button class="btn btn-secondary">删除</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>-1003277393126</td>
+                                <td>AQADXw5rG4knsFR-</td>
+                                <td>
+                                    <button class="btn btn-secondary">删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
