@@ -1,5 +1,7 @@
 import sqlite3
 import logging
+import os
+from dotenv import load_dotenv
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder,
@@ -9,10 +11,13 @@ from telegram.ext import (
 )
 from telegram.request import HTTPXRequest
 
+# 加载环境变量
+load_dotenv()
+
 # ====== 配置区 ======
-TOKEN = "8252409788:AAE8qq9-17FFBYuKtoKltFNNL5RiqrAgMXI"
-PROXY_URL = "socks5://127.0.0.1:57833"
-DB_PATH = "videos.db"
+TOKEN = os.getenv("TOKEN")
+PROXY_URL = os.getenv("PROXY_URL")
+DB_PATH = os.getenv("DB_PATH", "videos.db")
 # ====================
 
 logging.basicConfig(level=logging.INFO)
